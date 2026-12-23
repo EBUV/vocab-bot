@@ -654,6 +654,14 @@ async def handle_typed_answer(message: types.Message):
         await message.answer("Sorry, this bot is currently in private beta.")
         return
 
+    reply = message.reply_to_message
+    if reply and reply.from_user and reply.from_user.id == bot.id and message.chat.type == "private":
+        from edits import edit_question
+        result = await edit_question(reply.text or "", message.text or "")
+        if result:
+            await message.answer(result)
+            return
+
     word_id = user_current_word.get(user_id)
     if not word_id:
         await message.answer("I don't know which card you are answering. Send /next first.")
